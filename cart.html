@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your Cart – TrailSeat™</title>
+  <link rel="icon" href="img/favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header aria-label="Site header">
+    <div class="container nav">
+      <a class="logo" href="index.html">
+        <img src="img/logo.svg" alt="" width="28" height="28" /> <span>TrailSeat™</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="products.html">Products</a>
+        <a href="cart.html">Cart <span class="cart-count">0</span></a>
+        <a href="checkout.html" class="nav-cta">Checkout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <h1>Your cart</h1>
+    <table class="table">
+      <thead><tr><th></th><th>Item</th><th>Price</th><th>Qty</th><th>Line</th><th></th></tr></thead>
+      <tbody id="cart-body"></tbody>
+    </table>
+
+    <div id="cart-empty" class="card" style="display:none;margin-top:12px">
+      <p>Your cart is empty. <a href="products.html">Browse products</a>.</p>
+    </div>
+
+    <div id="cart-summary" class="summary" style="margin-top:12px;display:none">
+      <div class="row"><span>Subtotal</span><span id="sum-sub">$0.00</span></div>
+      <div class="row"><span>Shipping</span><span id="sum-ship">$0.00</span></div>
+      <div class="row"><span>Estimated tax</span><span id="sum-tax">$0.00</span></div>
+      <div class="row total"><span>Total</span><span id="sum-total">$0.00</span></div>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn" href="products.html">Continue shopping</a>
+        <a class="btn primary" href="checkout.html">Go to checkout</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">© 2025 TrailSeat™ • <a href="index.html">Home</a> • <a href="products.html">Shop</a></div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checkout – TrailSeat™</title>
+  <link rel="icon" href="img/favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="script.js"></script>
+  <!-- Replace REPLACE_WITH_YOUR_CLIENT_ID with your PayPal client id (e.g., 'sb' for sandbox) -->
+  <script src="https://www.paypal.com/sdk/js?client-id=REPLACE_WITH_YOUR_CLIENT_ID&currency=USD"></script>
+</head>
+<body>
+  <header aria-label="Site header">
+    <div class="container nav">
+      <a class="logo" href="index.html">
+        <img src="img/logo.svg" alt="" width="28" height="28" /> <span>TrailSeat™</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="products.html">Products</a>
+        <a href="cart.html">Cart <span class="cart-count">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <h1>Checkout</h1>
+    <div class="grid-3">
+      <div class="card" style="grid-column: span 2">
+        <h2>Order Summary</h2>
+        <div class="summary">
+          <div class="row"><span>Subtotal</span><span id="sum-sub">$0.00</span></div>
+          <div class="row"><span>Shipping</span><span id="sum-ship">$0.00</span></div>
+          <div class="row"><span>Estimated tax</span><span id="sum-tax">$0.00</span></div>
+          <div class="row total"><span>Total</span><span id="sum-total">$0.00</span></div>
+        </div>
+        <div style="margin-top:12px" id="order-items"></div>
+      </div>
+      <div class="card">
+        <h2>Pay with PayPal</h2>
+        <div id="paypal-button-container"></div>
+        <p class="meta" style="margin-top:8px">For sandbox testing, set the client id to <code>sb</code> and use a sandbox buyer.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">© 2025 TrailSeat™</div>
+  </footer>
+
+  <script>
+    // Show order items and totals
+    function renderOrder(){
+      const list = document.getElementById("order-items");
+      const cart = getCart();
+      if(cart.length === 0){
+        list.innerHTML = '<p class="meta">Your cart is empty. <a href="products.html">Add products</a>.</p>';
+      } else {
+        list.innerHTML = cart.map(item => {
+          const p = findProduct(item.id);
+          return `<div style="display:flex;justify-content:space-between;margin:6px 0"><span>${p.name} × ${item.qty}</span><span>${fmt(p.price * item.qty)}</span></div>`;
+        }).join("");
+      }
+      const t = cartTotals();
+      document.getElementById("sum-sub").textContent = fmt(t.subtotal);
+      document.getElementById("sum-ship").textContent = t.shipping === 0 ? "Free" : fmt(t.shipping);
+      document.getElementById("sum-tax").textContent = fmt(t.tax);
+      document.getElementById("sum-total").textContent = fmt(t.total);
+    }
+    document.addEventListener("DOMContentLoaded", renderOrder);
+
+    // PayPal Buttons
+    document.addEventListener("DOMContentLoaded", function(){
+      if(!window.paypal){ return; }
+      const totals = cartTotals();
+      paypal.Buttons({
+        createOrder: function(data, actions) {
+          // Single purchase unit for demo purposes
+          return actions.order.create({
+            purchase_units: [{
+              amount: {
+                currency_code: "USD",
+                value: totals.total.toFixed(2),
+                breakdown: {
+                  item_total: { value: totals.subtotal.toFixed(2), currency_code: "USD" },
+                  shipping:   { value: totals.shipping.toFixed(2), currency_code: "USD" },
+                  tax_total:  { value: totals.tax.toFixed(2), currency_code: "USD" }
+                }
+              },
+              items: getCart().map(ci => {
+                const p = findProduct(ci.id);
+                return {
+                  name: p.name + " (" + p.color + ")",
+                  unit_amount: { value: p.price.toFixed(2), currency_code: "USD" },
+                  quantity: ci.qty.toString()
+                };
+              })
+            }]
+          });
+        },
+        onApprove: function(data, actions) {
+          return actions.order.capture().then(function(details) {
+            localStorage.removeItem(STORE_KEY); // clear cart
+            updateCartCount();
+            renderOrder();
+            alert("Payment completed by " + details.payer.name.given_name + ". Thank you!");
+          });
+        },
+        onError: function(err){
+          console.error(err);
+          alert("Payment error. Please try again.");
+        }
+      }).render('#paypal-button-container');
+    });
+  </script>
+</body>
+</html>
